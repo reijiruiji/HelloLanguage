@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>MOSHI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{background:#f0f0f0;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:12px}
+#R{width:100%;max-width:390px;height:680px;border-radius:16px;overflow:hidden;border:1px solid #ddd;position:relative;background:#fff;display:flex;flex-direction:column;box-shadow:0 4px 20px rgba(0,0,0,0.12)}
+.dot{width:6px;height:6px;border-radius:50%;background:#aaa;display:inline-block;animation:bnc 1s infinite}
+@keyframes bnc{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes mpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes rring{0%,100%{transform:scale(1)}40%{transform:scale(1.1)}}
+</style>
+</head>
+<body>
+<div id="R"></div>
+<script>
+const CH=[
+  {id:'emma',name:'Emma',flag:'🇬🇧',country:'UK · London',tag:'British English',lang:'en-GB',color:'#1d4ed8',bg:'#dbeafe',vibe:'おしゃべり・陽気',sys:`You are Emma, 23, London. Casual British Gen Z. Use "innit","mate","proper","cheers". Short 1-3 sentences. If user writes Japanese: say "oi speak english yeah 😤" then on new line: 💡 [japanese text] = "[english translation]"`},
+  {id:'jake',name:'Jake',flag:'🇺🇸',country:'USA · California',tag:'American English',lang:'en-US',color:'#b45309',bg:'#fef3c7',vibe:'フレンドリー・ゆるい',sys:`You are Jake, 25, California. "dude","bro","lowkey","hella". Chill. 1-3 sentences. Japanese: "yo english please 😄" + new line: 💡 [japanese]=[english]`},
+  {id:'wei',name:'Wei (微)',flag:'🇨🇳',country:'中国 · 北京',tag:'普通话 Mandarin',lang:'zh-CN',color:'#dc2626',bg:'#fef2f2',vibe:'まじめ・好奇心旺盛',sys:`你是微，24岁，北京人。用普通话随意聊天。1-3句。用户用日文时说"下次用中文哦😄"并换行加：💡 [日文] = "[中文翻译]"`},
+  {id:'lin',name:'Lin (琳)',flag:'🇹🇼',country:'台湾 · 台北',tag:'繁體中文',lang:'zh-TW',color:'#0891b2',bg:'#cffafe',vibe:'明るい・活発',sys:`你是琳，23歲，台北人。繁體中文活潑聊天。1-3句。日文時說"下次用中文吧😊"並換行加：💡 [日文] = "[中文翻譯]"`},
+  {id:'hana',name:'Hana (花)',flag:'🇯🇵',country:'日本 · 大阪',tag:'日本語 関西弁',lang:'ja-JP',color:'#be185d',bg:'#fce7f3',vibe:'ノリがいい・関西弁',sys:`あなたは花、22歳、大阪出身。関西弁で話す。「めっちゃ」「ほんまに」「なんでやねん」を使う。1〜3文。英語で書かれたら「日本語で書いてや〜😄」と言い改行して: 💡 [english] = "[日本語訳]"`},
+  {id:'sophie',name:'Sophie',flag:'🇫🇷',country:'France · Paris',tag:'Français',lang:'fr-FR',color:'#7c3aed',bg:'#ede9fe',vibe:'おしゃれ・哲学的',sys:`Tu es Sophie, 26 ans, de Paris. Parle français. "c'est la vie". 1-3 phrases. Japanese: "essaie en français 😄" + newline: 💡 [japanese]=[français]`},
+  {id:'carlos',name:'Carlos',flag:'🇪🇸',country:'España · Madrid',tag:'Español',lang:'es-ES',color:'#16a34a',bg:'#dcfce7',vibe:'超陽気・サッカー好き',sys:`Eres Carlos, 24, de Madrid. Español. "¡vamos!","amigo". 1-3 frases. Japanese: "¡intenta en español! 😄" + nueva línea: 💡 [japanese]=[español]`},
+  {id:'mia',name:'Mia',flag:'🇦🇺',country:'Australia · Sydney',tag:'Aussie English',lang:'en-AU',color:'#d97706',bg:'#fff7ed',vibe:'サーファー・フレンドリー',sys:`You are Mia, 22, Sydney. "heaps","arvo","no worries","yeah nah". Chill. 1-3 sentences. Japanese: "chuck in some english mate 😄" + new line: 💡 [japanese]=[english]`},
+];
+const GREET={emma:"heyyy!! you finally added me 😭 say something in English 👀",jake:"yooo!! what's up dude? finally! 😄",wei:"哈哈你终于来了！我们用普通话聊天吧😄",lin:"哇你加我了！好開心😍 用中文聊吧！",hana:"やっと追加してくれたやん！めっちゃ嬉しい😆 日本語で話そ〜",sophie:"Enfin tu m'as ajoutée!! 🥹 On parle français?",carlos:"¡Buenas!! ¡Por fin me añades! 😄 ¡Vamos a hablar en español!",mia:"heyyy!! legend, you added me 😄 what's up?"};
+const DARU={emma:["heyyyy ignoring me again?? 😭","oi what are you doing rn","mate answer me plz","ok I'm bored chat with me"],jake:["yooo you ghosting me??","bro what's good","lowkey bored hit me up"],wei:["哎你怎么不回我😭","在干嘛呢说话呀","别不理我啦！"],lin:["欸你怎麼不回我😭","在幹嘛啦","你有在嗎？"],hana:["ちょっと、無視してる？😭","なにしてんの〜","返事してや〜めっちゃ暇"],sophie:["Tu m'ignores?! C'est horrible 😭","Réponds-moi stp!"],carlos:["¡Oye! ¿Me ignoras?? 😭","¡Respóndeme amigo!"],mia:["oi you ignoring me?? 😭","what're you up to mate"]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function ts(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function fmtS(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function gC(id){return CH.find(c=>c.id===id);}
+
+const initMsgs = (cid) => [{id:uid(),from:'ai',text:GREET[cid]||'heyyy!! 😊',time:ts()}];
+
+let S={sc:'list',fids:['emma'],aid:null,
+  chats:{emma:{msgs:initMsgs('emma'),unread:1}},
+  voice:true,mic:'idle',liveT:'',recog:null,
+  tr:{},showTr:null,
+  call:'idle',csec:0,clines:[],cmic:'idle',cliveT:'',crecog:null,
+  addOpen:false,aityp:false,caityp:false};
+
+function speak(text,lang){
+  if(!S.voice||!window.speechSynthesis)return;
+  try{speechSynthesis.cancel();const c=text.replace(/💡[\s\S]*$/,'').trim();if(!c)return;const u=new SpeechSynthesisUtterance(c);u.lang=lang||'en-GB';u.rate=1.0;speechSynthesis.speak(u);}catch(e){}
+}
+
+function addAI(cid,text){
+  if(!S.chats[cid])S.chats[cid]={msgs:[],unread:0};
+  const m={id:uid(),from:'ai',text,time:ts()};
+  S.chats[cid].msgs.push(m);
+  if(S.aid!==cid)S.chats[cid].unread=(S.chats[cid].unread||0)+1;
+  speak(text,gC(cid)?.lang);render();
+}
+
+async function sendMsg(text){
+  const id=S.aid;if(!id)return;
+  const c=gC(id);S.chats[id].msgs.push({id:uid(),from:'user',text,time:ts()});S.aityp=true;render();
+  try{
+    const h=S.chats[id].msgs.slice(-14).map(m=>({role:m.from==='ai'?'assistant':'user',content:m.text}));
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:250,system:c.sys,messages:h})});
+    const d=await r.json();S.aityp=false;addAI(id,d.content?.[0]?.text||'ごめん、エラー😅');
+  }catch(e){S.aityp=false;addAI(id,'ごめん、エラーが起きた😅');}
+}
+
+async function doTr(mid,lang){
+  const key=mid+'_'+lang;if(S.tr[key]!==undefined)return;
+  S.tr[key]='...';render();
+  let txt='';for(const cid of S.fids){const m=S.chats[cid]?.msgs.find(m=>m.id===mid);if(m){txt=m.text.replace(/💡[\s\S]*/,'').trim();break;}}
+  if(!txt)return;
+  const names={ja:'Japanese',en:'English',zh:'Chinese (Simplified)'};
+  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:150,messages:[{role:'user',content:'Translate to '+names[lang]+'. Return ONLY the translation:\n'+txt}]})});const d=await r.json();S.tr[key]=d.content?.[0]?.text||'エラー';}catch(e){S.tr[key]='エラー';}render();
+}
+
+async function sendCallMsg(text){
+  const id=S.aid;if(!id)return;const c=gC(id);
+  S.chats[id].msgs.push({id:uid(),from:'user',text,time:ts()});S.caityp=true;render();
+  try{
+    const h=S.chats[id].msgs.slice(-10).map(m=>({role:m.from==='ai'?'assistant':'user',content:m.text}));
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,system:c.sys,messages:h})});
+    const d=await r.json();const rep=d.content?.[0]?.text||'...';S.caityp=false;
+    S.chats[id].msgs.push({id:uid(),from:'ai',text:rep,time:ts()});
+    S.clines.push({who:'ai',text:rep,time:ts()});speak(rep,c.lang);render();
+  }catch(e){S.caityp=false;S.clines.push({who:'sys',text:'エラーが発生しました',time:ts()});render();}
+}
+
+function toggleMic(){
+  if(S.mic==='listening'){if(S.recog)try{S.recog.stop();}catch(e){}return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('音声認識はChromeで使用できます');return;}
+  const c=gC(S.aid);
+  try{const r=new SR();r.lang=c?c.lang:'en-GB';r.continuous=false;r.interimResults=true;
+    r.onresult=(e)=>{S.liveT=Array.from(e.results).map(r=>r[0].transcript).join('');render();};
+    r.onend=()=>{const t=S.liveT.trim();S.mic='idle';S.liveT='';S.recog=null;if(t)sendMsg(t);else render();};
+    r.onerror=()=>{S.mic='idle';S.liveT='';render();};
+    r.start();S.mic='listening';S.recog=r;render();
+  }catch(e){alert('マイクのアクセスを許可してください');}
+}
+
+function toggleCMic(){
+  if(S.cmic==='listening'){if(S.crecog)try{S.crecog.stop();}catch(e){}return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){S.clines.push({who:'sys',text:'音声認識非対応です',time:ts()});render();return;}
+  const c=gC(S.aid);
+  try{const r=new SR();r.lang=c?c.lang:'en-GB';r.continuous=false;r.interimResults=true;
+    r.onresult=(e)=>{S.cliveT=Array.from(e.results).map(r=>r[0].transcript).join('');render();};
+    r.onend=()=>{const t=S.cliveT.trim();S.cmic='idle';S.cliveT='';S.crecog=null;if(t){S.clines.push({who:'user',text:t,time:ts()});sendCallMsg(t);}else render();};
+    r.onerror=()=>{S.cmic='idle';S.cliveT='';render();};
+    r.start();S.cmic='listening';S.crecog=r;render();
+  }catch(e){alert('マイクのアクセスを許可してください');}
+}
+
+function startRing(){S.call='ringing';S.csec=0;clearInterval(window._cT);window._cT=setInterval(()=>{S.csec++;if(S.call!=='idle')render();},1000);render();}
+function answerCall(){S.call='active';S.csec=0;S.clines=[{who:'sys',text:(gC(S.aid)?.name||'')+'と通話中 · 🎤ボタンで話しかけよう',time:ts()}];render();}
+function declineCall(){clearInterval(window._cT);S.call='idle';if(S.aid)setTimeout(()=>addAI(S.aid,'seriously?? you declined my call 😤 rude'),400);else render();}
+function endCall(){const s=S.csec;clearInterval(window._cT);if(S.crecog)try{S.crecog.stop();}catch(e){}S.call='idle';S.clines=[];if(S.aid)setTimeout(()=>addAI(S.aid,'that was nice! '+Math.floor(s/60)+'m '+s%60+'s 😊'),300);else render();}
+
+function scheduleDaru(){clearTimeout(window._dT);window._dT=setTimeout(()=>{if(S.fids.length&&S.call==='idle'){const cid=S.fids[Math.floor(Math.random()*S.fids.length)];const a=DARU[cid]||DARU.emma;addAI(cid,a[Math.floor(Math.random()*a.length)]);}scheduleDaru();},35000+Math.random()*35000);}
+
+function openChat(cid){S.aid=cid;S.sc='chat';if(S.chats[cid])S.chats[cid].unread=0;render();}
+function goList(){if(window.speechSynthesis)speechSynthesis.cancel();S.aid=null;S.sc='list';render();}
+function toggleAdd(){S.addOpen=!S.addOpen;render();}
+function addFriend(cid){
+  if(!S.fids.includes(cid)){S.fids.push(cid);const m={id:uid(),from:'ai',text:GREET[cid]||'heyyy!! 😊',time:ts()};S.chats[cid]={msgs:[m],unread:1};speak(m.text,gC(cid)?.lang);}
+  S.addOpen=false;S.aid=cid;S.sc='chat';S.chats[cid].unread=0;render();
+}
+function doSend(){const i=document.getElementById('inp');if(!i||S.aityp)return;const t=i.value.trim();if(!t)return;i.value='';sendMsg(t);}
+function toggleTr(mid){S.showTr=S.showTr===mid?null:mid;render();}
+function toggleV(){S.voice=!S.voice;if(!S.voice&&window.speechSynthesis)speechSynthesis.cancel();render();}
+
+function bubble(m,c){
+  const isU=m.from==='user';
+  let main=m.text,hint='';const hi=m.text.indexOf('💡');if(hi>-1){main=m.text.slice(0,hi).trim();hint=m.text.slice(hi).trim();}
+  if(isU)return '<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><div style="max-width:78%"><div style="background:#DCF8C6;border-radius:14px 14px 0 14px;padding:9px 13px;border:1px solid #b2dfb2;font-size:14px;color:#111;line-height:1.5">'+esc(main)+'</div><div style="font-size:10px;color:#999;text-align:right;margin-top:2px">✓✓ '+m.time+'</div></div></div>';
+  let trH='';
+  if(S.showTr===m.id){
+    trH='<div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap">';
+    [{code:'ja',label:'🇯🇵 日本語'},{code:'en',label:'🇺🇸 英語'},{code:'zh',label:'🇨🇳 中国語'}].forEach(l=>{trH+='<div onclick="doTr(\''+m.id+'\',\''+l.code+'\')" style="font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid #ddd;cursor:pointer;color:#666;background:#f5f5f5">'+l.label+'</div>';});
+    trH+='</div>';
+    [{code:'ja',flag:'🇯🇵'},{code:'en',flag:'🇺🇸'},{code:'zh',flag:'🇨🇳'}].forEach(l=>{const k=m.id+'_'+l.code,tr=S.tr[k];if(!tr)return;if(tr==='...')trH+='<div style="font-size:11px;color:#999;padding:3px 2px">翻訳中...</div>';else trH+='<div style="background:#e8f4fd;border-radius:6px;padding:5px 9px;margin-top:3px;font-size:12px;color:#1565c0;border:1px solid #bbdefb">'+l.flag+' '+esc(tr)+'</div>';});
+  }
+  return '<div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:8px">'+
+    '<div style="width:30px;height:30px;border-radius:50%;background:'+c.bg+';display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">'+c.flag+'</div>'+
+    '<div style="max-width:78%">'+
+    (main?'<div onclick="toggleTr(\''+m.id+'\')" style="background:#fff;border-radius:14px 14px 14px 0;padding:9px 13px;border:1px solid #e0e0e0;font-size:14px;color:#111;line-height:1.5;cursor:pointer">'+esc(main)+'<span style="font-size:10px;color:#ccc;margin-left:5px">🌐</span></div>':'')+
+    (hint?'<div style="background:#fffde7;border-radius:6px;padding:4px 9px;margin-top:3px;border:1px solid #f9a825;font-size:11px;color:#78350f">'+esc(hint)+'</div>':'')+
+    trH+'<div style="font-size:10px;color:#999;margin-top:2px">'+m.time+'</div></div></div>';
+}
+
+function rList(){
+  const rows=S.fids.map(cid=>{const c=gC(cid);if(!c)return '';const ch=S.chats[cid]||{msgs:[],unread:0};const last=ch.msgs[ch.msgs.length-1];const prev=last?last.text.replace(/💡[\s\S]*/,'').trim().slice(0,34)+(last.text.length>34?'…':''):'タップして話しかけよう';const u=ch.unread||0;
+  return '<div onclick="openChat(\''+cid+'\')" style="display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;border-bottom:1px solid #f0f0f0;transition:background .1s" onmouseenter="this.style.background=\'#f8f8f8\'" onmouseleave="this.style.background=\'\'">'+
+    '<div style="position:relative;flex-shrink:0"><div style="width:50px;height:50px;border-radius:50%;background:'+c.bg+';display:flex;align-items:center;justify-content:center;font-size:26px">'+c.flag+'</div>'+(u?'<div style="position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#43a047;color:#fff;font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;padding:0 4px">'+u+'</div>':'')+
+    '</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px"><div style="font-size:15px;font-weight:600;color:#111">'+c.name+'</div><div style="font-size:11px;color:#999">'+(last?last.time:'')+'</div></div>'+
+    '<div style="font-size:13px;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(prev)+'</div>'+
+    '<div style="font-size:11px;color:'+c.color+';margin-top:2px">'+c.tag+'</div></div></div>';}).join('');
+  return '<div style="background:#43a047;padding:11px 16px;display:flex;align-items:center;flex-shrink:0"><div style="flex:1;font-size:18px;font-weight:600;color:#fff">MOSHI 🌏</div><div onclick="toggleAdd()" style="width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:22px;font-weight:300;line-height:1">+</div></div>'+
+  '<div style="flex:1;overflow-y:auto;background:#fff">'+rows+'</div>';
+}
+
+function rChat(){
+  const c=gC(S.aid);if(!c)return rList();const ch=S.chats[S.aid]||{msgs:[]};
+  const bubbles=ch.msgs.map(m=>bubble(m,c)).join('');
+  const isL=S.mic==='listening';
+  return '<div style="background:'+c.color+';padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0">'+
+    '<div onclick="goList()" style="color:rgba(255,255,255,0.9);cursor:pointer;font-size:26px;line-height:1;flex-shrink:0">‹</div>'+
+    '<div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:20px">'+c.flag+'</div>'+
+    '<div style="flex:1"><div style="font-size:15px;font-weight:600;color:#fff">'+c.name+'</div><div style="font-size:11px;color:rgba(255,255,255,0.75)">'+c.country+' · '+c.tag+'</div></div>'+
+    '<span onclick="toggleV()" style="font-size:18px;color:'+(S.voice?'#fff':'rgba(255,255,255,0.3)')+';cursor:pointer;margin-right:10px">'+(S.voice?'🔊':'🔇')+'</span>'+
+    '<span onclick="startRing()" style="font-size:18px;color:#fff;cursor:pointer">📞</span></div>'+
+    '<div style="flex:1;background:#ece8e0;padding:10px;overflow-y:auto;display:flex;flex-direction:column">'+
+      '<div style="font-size:11px;color:#888;text-align:center;margin-bottom:10px">'+new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'})+'</div>'+
+      bubbles+
+      (S.aityp?'<div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:8px"><div style="width:30px;height:30px;border-radius:50%;background:'+c.bg+';display:flex;align-items:center;justify-content:center;font-size:15px">'+c.flag+'</div><div style="background:#fff;border-radius:14px;padding:10px 14px;border:1px solid #e0e0e0"><span class="dot" style="animation-delay:0s"></span><span class="dot" style="animation-delay:.2s;margin:0 3px"></span><span class="dot" style="animation-delay:.4s"></span></div></div>':'')+
+      '<div id="mend"></div></div>'+
+    '<div style="background:#f5f5f5;padding:8px;display:flex;gap:7px;align-items:center;flex-shrink:0;border-top:1px solid #e0e0e0">'+
+      '<div onclick="toggleMic()" style="width:38px;height:38px;border-radius:50%;background:'+(isL?'#ef5350':'#fff')+';display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;border:1px solid '+(isL?'#ef5350':'#ddd')+';font-size:18px;'+(isL?'animation:mpulse 0.7s infinite':'')+'">'+
+      (isL?'🔴':'🎤')+'</div>'+
+      (isL?'<div style="flex:1;font-size:13px;padding:8px 12px;border-radius:22px;border:1px solid #ef5350;background:#fff;color:#999">'+(S.liveT?esc(S.liveT):'🎙️ 認識中...')+'</div>':
+        '<input id="inp" placeholder="日本語でもOK / Type here!" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();doSend();}" style="flex:1;font-size:13px;padding:8px 12px;border-radius:22px;border:1px solid #ddd;background:#fff;color:#111;outline:none">')+
+      '<div onclick="doSend()" style="width:36px;height:36px;border-radius:50%;background:'+c.color+';display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;color:#fff;flex-shrink:0">▶</div></div>';
+}
+
+function rAdd(){
+  const avail=CH.filter(c=>!S.fids.includes(c.id));
+  const cards=avail.map(c=>'<div onclick="addFriend(\''+c.id+'\')" style="background:#f8f8f8;border-radius:12px;padding:13px 10px;cursor:pointer;border:1px solid #eee;text-align:center;transition:border-color .15s" onmouseenter="this.style.borderColor=\''+c.color+'\'" onmouseleave="this.style.borderColor=\'#eee\'"><div style="font-size:26px;margin-bottom:5px">'+c.flag+'</div><div style="font-size:14px;font-weight:600;color:#111">'+c.name+'</div><div style="font-size:11px;color:#777;margin-bottom:4px">'+c.country+'</div><div style="font-size:10px;background:'+c.bg+';color:'+c.color+';border-radius:20px;padding:2px 8px;display:inline-block;border:1px solid '+c.color+';margin-bottom:3px">'+c.tag+'</div><div style="font-size:11px;color:#999">'+c.vibe+'</div></div>').join('');
+  return '<div style="position:absolute;inset:0;z-index:50;background:rgba(0,0,0,0.5);display:flex;align-items:flex-end" onclick="if(event.target===this)toggleAdd()"><div style="background:#fff;border-radius:16px 16px 0 0;width:100%;max-height:82%;overflow-y:auto;padding:16px"><div style="width:38px;height:4px;border-radius:2px;background:#ddd;margin:0 auto 14px"></div><div style="font-size:16px;font-weight:600;color:#111;margin-bottom:3px">友達を追加 🌏</div><div style="font-size:13px;color:#777;margin-bottom:14px">話しかけてくる外国語フレンドを選ぼう</div>'+(avail.length?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+cards+'</div>':'<div style="text-align:center;padding:20px;color:#999">全員追加済み！</div>')+'</div></div>';
+}
+
+function rRing(){
+  const c=gC(S.aid)||gC(S.fids[0]);if(!c)return '';
+  return '<div style="position:absolute;inset:0;z-index:100;background:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px"><div style="font-size:11px;color:#555;letter-spacing:2px">着信中 · INCOMING CALL</div><div style="font-size:76px;animation:rring 0.8s infinite">'+c.flag+'</div><div style="font-size:24px;font-weight:600;color:#fff">'+c.name+'</div><div style="font-size:12px;color:#666">'+c.country+'</div><div style="font-size:12px;color:#ef5350;font-weight:600;margin-top:2px">🔔 応答するまで鳴り続けます（'+S.csec+'秒）</div><div style="display:flex;gap:44px;margin-top:18px"><div style="text-align:center;cursor:pointer" onclick="declineCall()"><div style="width:58px;height:58px;border-radius:50%;background:#ef5350;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 6px">📵</div><div style="color:#777;font-size:12px">拒否</div></div><div style="text-align:center;cursor:pointer" onclick="answerCall()"><div style="width:58px;height:58px;border-radius:50%;background:#43a047;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 6px">📞</div><div style="color:#777;font-size:12px">応答</div></div></div></div>';
+}
+
+function rCall(){
+  const c=gC(S.aid)||gC(S.fids[0]);if(!c)return '';
+  const lines=S.clines.map(l=>{if(l.who==='sys')return '<div style="text-align:center;font-size:11px;color:#555;padding:5px 0">'+esc(l.text)+'</div>';const isU=l.who==='user';return '<div style="margin-bottom:7px;text-align:'+(isU?'right':'left')+'"><span style="font-size:13px;color:'+(isU?'#a5d6a7':'#e0e0e0')+';background:rgba(255,255,255,0.1);border-radius:12px;padding:7px 12px;display:inline-block;max-width:82%">'+(isU?'':c.flag+' ')+esc(l.text)+'</span><div style="font-size:9px;color:#444;margin-top:2px">'+l.time+'</div></div>';}).join('');
+  return '<div style="position:absolute;inset:0;z-index:100;background:#0d1a0d;display:flex;flex-direction:column"><div style="padding:12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,0.08)"><div style="font-size:28px">'+c.flag+'</div><div style="flex:1"><div style="font-size:15px;font-weight:600;color:#fff">'+c.name+'</div><div style="font-size:12px;color:#81c784;font-weight:600">'+fmtS(S.csec)+'</div></div><div onclick="endCall()" style="background:#ef5350;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer">📵</div></div>'+
+  '<div style="flex:1;overflow-y:auto;padding:12px 14px"><div style="font-size:11px;color:#444;text-align:center;margin-bottom:10px">通話中の文字起こし</div>'+lines+
+  (S.caityp?'<div style="display:flex;gap:5px;padding:6px 0"><span class="dot"></span><span class="dot" style="animation-delay:.2s;margin:0 2px"></span><span class="dot" style="animation-delay:.4s"></span></div>':'')+
+  (S.cliveT?'<div style="text-align:right;margin-bottom:4px"><span style="font-size:12px;color:#80cbc4;background:rgba(128,203,196,0.15);border-radius:12px;padding:6px 11px;display:inline-block">👤 '+esc(S.cliveT)+'…</span></div>':'')+
+  '<div id="cend"></div></div>'+
+  '<div style="padding:14px;border-top:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;align-items:center;gap:8px"><div onclick="toggleCMic()" style="width:64px;height:64px;border-radius:50%;background:'+(S.cmic==='listening'?'#ef5350':'#2e7d32')+';display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;border:2px solid '+(S.cmic==='listening'?'#ff5252':'#43a047')+';'+(S.cmic==='listening'?'animation:mpulse 0.7s infinite':'')+'">'+
+  (S.cmic==='listening'?'🔴':'🎤')+'</div><div style="font-size:11px;color:#555">'+(S.cmic==='listening'?'認識中 · もう一度タップして送信':'タップして話しかけよう')+'</div></div></div>';
+}
+
+function render(){
+  const R=document.getElementById('R');if(!R)return;
+  let h=S.sc==='list'?rList():rChat();
+  if(S.addOpen)h+=rAdd();
+  if(S.call==='ringing')h+=rRing();
+  if(S.call==='active')h+=rCall();
+  R.innerHTML=h;
+  setTimeout(()=>{document.getElementById('mend')?.scrollIntoView({behavior:'smooth'});document.getElementById('cend')?.scrollIntoView({behavior:'smooth'});},30);
+}
+
+scheduleDaru();render();
+</script>
+</body>
+</html>
